@@ -8,7 +8,8 @@ import {
   checkServer,
   deletePushReminder,
   listPushReminders,
-  savePushReminder
+  savePushReminder,
+  sendChatMessage
 } from "../services/api/client.js";
 import {
   generateLocalReply,
@@ -538,7 +539,29 @@ function renderChat() {
     send.textContent = "Думаю…";
     try {
       const localAnswer = runLocalCommand(message);
-      const answer = localAnswer || await generateLocalReply(history, message);
+      let answer = localAnswer;
+      if (!answer) {
+        let serverHealth = null;
+        try {
+          serverHealth = await checkServer();
+        } catch {
+          // Offline mode remains available through the on-device model.
+        }
+
+        if (serverHealth?.aiConfigured) {
+          const preferredLanguage = /[іїєґІЇЄҐ]/.test(message) ? "uk" : "ru";
+          const response = await sendChatMessage({
+            message,
+            conversationId,
+            history,
+            preferredLanguage
+          });
+          answer = response?.message?.content?.trim();
+          if (!answer) throw new Error("Сервер JARVIS вернул пустой ответ.");
+        } else {
+          answer = await generateLocalReply(history, message);
+        }
+      }
       const responseRow = element("div", "chat-message", answer);
       const speak = element("button", "module-button", "Озвучить");
       speak.type = "button";
