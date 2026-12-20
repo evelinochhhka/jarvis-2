@@ -390,7 +390,7 @@ function speakText(text) {
 function renderChat() {
   const shell = createModuleShell(
     "Диалог",
-    "Локальный ИИ работает на графическом процессоре iPad. Для первого запуска потребуется интернет и загрузка модели; затем модель хранится в кэше браузера."
+    "JARVIS использует подключённый серверный ИИ, а при отсутствии сервера переключается на локальную модель iPad. Для первого запуска локальной модели потребуется интернет и загрузка весов; затем они сохраняются на устройстве."
   );
   const storageKey = "jarvis-2-chat-v1";
   let saved = null;
@@ -769,7 +769,7 @@ function renderSettings() {
   status.append(element("div", "panel-title", "СОСТОЯНИЕ СИСТЕМЫ"));
   status.append(element("div", "system-row", "Локальное хранилище: активно"));
   status.append(element("div", "system-row", "Синхронизация между устройствами: не подключена"));
-  status.append(element("div", "system-row", "ИИ и голос: не подключены"));
+  status.append(element("div", "system-row", "ИИ: серверный или локальный режим; голос: зависит от разрешений устройства"));
   shell.append(status);
   return shell;
 }
