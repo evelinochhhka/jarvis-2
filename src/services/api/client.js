@@ -60,7 +60,7 @@ export function checkServer() {
   return request("/health", { method: "GET" });
 }
 
-export function sendChatMessage({ message, conversationId = null, clientRequestId, history = [] }) {
+export function sendChatMessage({ message, conversationId = null, clientRequestId, history = [], preferredLanguage = "ru" }) {
   if (typeof message !== "string" || !message.trim()) {
     throw new TypeError("Введите сообщение.");
   }
@@ -71,6 +71,7 @@ export function sendChatMessage({ message, conversationId = null, clientRequestI
       message: message.trim(),
       conversationId,
       clientRequestId,
+      preferredLanguage: preferredLanguage === "uk" ? "uk" : "ru",
       history: Array.isArray(history) ? history.slice(-20) : []
     })
   });
