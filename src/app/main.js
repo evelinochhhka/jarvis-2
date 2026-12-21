@@ -568,7 +568,19 @@ function renderChat() {
             ));
           }
         } else {
+          if (!getLocalAIStatus().loaded) {
+            throw new Error(
+              serverHealth
+                ? "Серверный ИИ ещё не настроен. Чтобы ответить без сервера, сначала нажмите «Загрузить локальный ИИ»."
+                : "Сервер недоступен, а локальная модель ещё не запущена. Нажмите «Загрузить локальный ИИ», затем повторите сообщение."
+            );
+          }
           answer = await generateLocalReply(history, message);
+          log.append(element("div", "chat-message system",
+            serverHealth
+              ? "Серверный ИИ не настроен. Ответ сформирован локальной моделью на устройстве."
+              : "Сервер недоступен. Ответ сформирован локальной моделью на устройстве."
+          ));
         }
       }
       const responseRow = element("div", "chat-message", answer);
