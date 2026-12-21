@@ -550,14 +550,22 @@ function renderChat() {
 
         if (serverHealth?.aiConfigured) {
           const preferredLanguage = /[іїєґІЇЄҐ]/.test(message) ? "uk" : "ru";
-          const response = await sendChatMessage({
-            message,
-            conversationId,
-            history,
-            preferredLanguage
-          });
-          answer = response?.message?.content?.trim();
-          if (!answer) throw new Error("Сервер JARVIS вернул пустой ответ.");
+          try {
+            const response = await sendChatMessage({
+              message,
+              conversationId,
+              history,
+              preferredLanguage
+            });
+            answer = response?.message?.content?.trim();
+            if (!answer) throw new Error("Сервер JARVIS вернул пустой ответ.");
+          } catch (serverError) {
+            if (!getLocalAIStatus().loaded) throw serverError;
+            answer = await generateLocalReply(history, message);
+            log.append(element("div", "chat-message system",
+              "Серверный ИИ временно недоступен. Ответ сформирован локальной моделью на устройстве."
+            ));
+          }
         } else {
           answer = await generateLocalReply(history, message);
         }
