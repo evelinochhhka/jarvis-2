@@ -1,4 +1,4 @@
-const CACHE_NAME = "jarvis-2-app-v6";
+const CACHE_NAME = "jarvis-2-app-v7";
 const APP_SHELL = [
   "./index.html",
   "./manifest.json",
@@ -19,7 +19,16 @@ const APP_SHELL = [
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
+    const shell = APP_SHELL.map(path => new URL(path, self.registration.scope).href);
+    const [indexUrl, ...optionalUrls] = shell;
+    const indexResponse = await fetch(indexUrl, { cache: "reload" });
+    if (!indexResponse.ok) throw new Error("JARVIS app shell is unavailable.");
+    await cache.put(indexUrl, indexResponse);
+    await Promise.allSettled(optionalUrls.map(async url => {
+      const response = await fetch(url, { cache: "reload" });
+      if (!response.ok) throw new Error(`Precache failed: ${url}`);
+      await cache.put(url, response);
+    }));
     await self.skipWaiting();
   })());
 });
@@ -53,7 +62,8 @@ self.addEventListener("fetch", event => {
         }
         return response;
       } catch {
-        return (await caches.match("./index.html")) || Response.error();
+        const fallback = await caches.match(new URL("./index.html", self.registration.scope).href);
+        return fallback || Response.error();
       }
     })());
     return;
