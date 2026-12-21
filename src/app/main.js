@@ -410,15 +410,15 @@ function renderChat() {
     : [];
 
   const statusPanel = element("section", "panel ai-status-panel");
-  statusPanel.append(element("div", "panel-title", "ЛОКАЛЬНЫЙ ИИ / WEBGPU"));
-  const statusText = element("p", "module-notice", "Проверка поддержки WebGPU…");
+  statusPanel.append(element("div", "panel-title", "СОСТОЯНИЕ ИИ"));
+  const statusText = element("p", "module-notice", "Проверка доступности серверного и локального ИИ…");
   const progress = element("progress", "ai-progress");
   progress.max = 1;
   progress.value = 0;
   const loadButton = element("button", "module-button", "Загрузить локальный ИИ");
   loadButton.type = "button";
   const modelNote = element("p", "module-notice",
-    "Модель Qwen 2.5 0.5B, квантование 4-bit. Первая загрузка займёт время и потребует несколько сотен мегабайт свободного места. Генерация выполняется на устройстве."
+    "Локальная модель Qwen 2.5 0.5B, 4-bit, работает на устройстве. Если настроен серверный ИИ, диалог использует его; без сервера можно загрузить локальную модель."
   );
   statusPanel.append(statusText, progress, loadButton, modelNote);
   shell.append(statusPanel);
