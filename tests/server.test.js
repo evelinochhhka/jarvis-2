@@ -15,11 +15,11 @@ async function withServer(options, run) {
   }
 }
 
-test("defaults select the strongest current free reasoning candidate", () => {
+test("defaults use OpenRouter free-model routing instead of pinning a fragile model ID", () => {
   const config = loadConfig({});
   assert.equal(config.provider, "openrouter");
   assert.equal(config.baseUrl, "https://openrouter.ai/api/v1");
-  assert.equal(config.model, "nvidia/nemotron-3-ultra-550b-a55b:free");
+  assert.equal(config.model, "openrouter/free");
   assert.equal(config.isAiConfigured, false);
 });
 
