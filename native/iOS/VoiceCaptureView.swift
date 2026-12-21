@@ -17,7 +17,7 @@ private enum JarvisSpeechLanguage: String, CaseIterable, Identifiable {
 }
 
 struct VoiceCaptureView: View {
-    @Environment(\\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var recognizer = OnDeviceSpeechCapture()
     @State private var selectedLanguage: JarvisSpeechLanguage = Locale.current.language.languageCode?.identifier == "uk" ? .ukrainian : .russian
     @State private var queueMessage: String?
@@ -125,7 +125,7 @@ struct VoiceCaptureView: View {
                             queueMessage = "Напоминание сохранено, но его расписание не удалось проверить."
                         }
                     } else {
-                        queueMessage = "Сохранено в раздел «\\(list.title)»."
+                        queueMessage = "Сохранено в раздел «\(list.title)»."
                     }
                 case .savedReminderNeedsSchedule:
                     queueMessage = "Напоминание сохранено без даты и времени. Добавьте дату и время, чтобы включить уведомление."
@@ -133,7 +133,7 @@ struct VoiceCaptureView: View {
                     await answerWithLocalAI(prompt)
                 }
             } catch {
-                queueError = "Не удалось обработать команду: \\(error.localizedDescription)"
+                queueError = "Не удалось обработать команду: \(error.localizedDescription)"
                 queueMessage = nil
             }
         }
@@ -151,7 +151,7 @@ struct VoiceCaptureView: View {
                 queueMessage = "Локальный ИИ недоступен. Откройте раздел локальной модели и завершите её загрузку."
             }
         } catch {
-            queueError = "Ошибка локального ИИ: \\(error.localizedDescription)"
+            queueError = "Ошибка локального ИИ: \(error.localizedDescription)"
             queueMessage = nil
         }
     }
