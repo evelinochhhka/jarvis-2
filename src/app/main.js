@@ -338,6 +338,37 @@ function renderList(type) {
 function runLocalCommand(message) {
   const text = message.trim();
   const normalized = text.toLocaleLowerCase("ru-RU");
+  const isUkrainian = /[іїєґ]/i.test(text);
+  const locale = isUkrainian ? "uk-UA" : "ru-RU";
+  const now = new Date();
+  if (/^(?:привет|здравствуй|доброе утро|добрый день|добрый вечер|доброй ночи|вітаю|привіт|доброго ранку|добрий день|добрий вечір)\\b?[!. ]*$/i.test(normalized)) {
+    const hour = Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Kyiv", hour: "2-digit", hourCycle: "h23" }).format(now));
+    const greeting = hour >= 5 && hour < 12
+      ? (isUkrainian ? "Доброго ранку." : "Доброе утро.")
+      : hour >= 12 && hour < 18
+        ? (isUkrainian ? "Добрий день." : "Добрый день.")
+        : hour >= 18 && hour < 23
+          ? (isUkrainian ? "Добрий вечір." : "Добрый вечер.")
+          : (isUkrainian ? "Доброї ночі." : "Доброй ночи.");
+    return greeting + (isUkrainian ? " Слухаю Вас." : " Слушаю Вас.");
+  }
+  if (/\\b(который час|сколько времени|яка година|котра година|час зараз)\\b/i.test(normalized)) {
+    const time = new Intl.DateTimeFormat(locale, {
+      timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit"
+    }).format(now);
+    return isUkrainian ? "Зараз в Одесі " + time + "." : "Сейчас в Одессе " + time + ".";
+  }
+  if (/\\b(какое сегодня число|какая сегодня дата|сегодняшняя дата|яке сьогодні число|яка сьогодні дата|сьогоднішня дата)\\b/i.test(normalized)) {
+    const date = new Intl.DateTimeFormat(locale, {
+      timeZone: "Europe/Kyiv", weekday: "long", day: "numeric", month: "long", year: "numeric"
+    }).format(now);
+    return isUkrainian ? "Сьогодні " + date + "." : "Сегодня " + date + ".";
+  }
+  if (/^(?:помощь|что ты умеешь без интернета|команды|довідка|що ти вмієш без інтернету|команди)$/i.test(normalized)) {
+    return isUkrainian
+      ? "Без інтернету я можу показати час і дату, зберігати записи у списках, показувати їх та позначати виконаними. Приклади: «додай у Хочу зробити: підготувати презентацію», «покажи Хочу подивитися», «відміть презентацію як виконану»."
+      : "Без интернета я могу назвать время и дату, сохранять записи в списки, показывать их и отмечать выполненными. Примеры: «добавь в Хочу сделать: подготовить презентацию», «покажи Хочу посмотреть», «отметь презентацию как выполненную».";
+  }
   const aliases = [
     { type: "tasks", names: ["хочу сделать", "задачи", "список задач"] },
     { type: "watchlist", names: ["хочу посмотреть", "посмотреть", "фильмы", "сериалы"] },
