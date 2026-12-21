@@ -21,9 +21,10 @@ export class ApiError extends Error {
 
 async function request(path, options = {}) {
   const { timeoutMs = 12_000, ...fetchOptions } = options;
-  let response;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const token = sessionStorage.getItem("jarvis-2-api-access-token");
+  let response;
 
   try {
     response = await fetch(`${getApiBase()}${path}`, {
@@ -31,15 +32,31 @@ async function request(path, options = {}) {
       signal: controller.signal,
       headers: {
         Accept: "application/json",
-        ...(sessionStorage.getItem("jarvis-2-api-access-token")
-          ? { Authorization: `Bearer ${sessionStorage.getItem("jarvis-2-api-access-token")}` }
-          : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.body ? { "Content-Type": "application/json" } : {}),
         ...options.headers
       },
       credentials: "same-origin"
     });
+
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      const code = payload?.error?.code || "HTTP_ERROR";
+      const message = payload?.error?.message || (
+        response.status === 404
+          ? "Серверный модуль ещё не установлен."
+          : response.status === 429
+            ? "Слишком много запросов. Подождите немного и повторите."
+            : "Сервер не смог обработать запрос."
+      );
+      throw new ApiError(message, response.status, code);
+    }
+    if (payload === null) {
+      throw new ApiError("Сервер вернул некорректный ответ. Попробуйте позже.", response.status, "INVALID_RESPONSE");
+    }
+    return payload;
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     if (error?.name === "AbortError") {
       throw new ApiError(
         "Сервер JARVIS 2 не ответил за отведённое время. Проверьте соединение и повторите запрос.",
@@ -55,18 +72,6 @@ async function request(path, options = {}) {
   } finally {
     clearTimeout(timeout);
   }
-
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    const code = payload?.error?.code || "HTTP_ERROR";
-    const message = payload?.error?.message || (
-      response.status === 404
-        ? "Серверный модуль ещё не установлен."
-        : "Сервер не смог обработать запрос."
-    );
-    throw new ApiError(message, response.status, code);
-  }
-  return payload;
 }
 
 export function checkServer() {
