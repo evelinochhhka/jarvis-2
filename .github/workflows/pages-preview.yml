@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -31,10 +32,11 @@ jobs:
           test -f sw.js
           test -d src
           mkdir -p _site
-          cp index.html manifest.json sw.js _site/
+          cp index.html manifest.json sw.js style.css icon.svg _site/
           cp -R src _site/src
           test -s _site/index.html
           test -s _site/src/app/main.js
+          for asset in style.css icon.svg src/features/lists/list-store.js src/features/files/files.js src/features/files/file-store.js src/features/communications/communications.js src/features/communications/push-client.js src/features/focus/focus-shortcuts.js src/services/storage/local-store.js src/services/api/client.js src/services/ai/local-engine.js; do test -s "_site/$asset"; done
           echo "Preview files:"
           find _site -maxdepth 3 -type f | sort
 
