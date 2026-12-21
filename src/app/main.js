@@ -370,14 +370,14 @@ function runLocalCommand(message) {
       : "Без интернета я могу назвать время и дату, сохранять записи в списки, показывать их и отмечать выполненными. Примеры: «добавь в Хочу сделать: подготовить презентацию», «покажи Хочу посмотреть», «отметь презентацию как выполненную».";
   }
   const aliases = [
-    { type: "tasks", names: ["хочу сделать", "задачи", "список задач"] },
-    { type: "watchlist", names: ["хочу посмотреть", "посмотреть", "фильмы", "сериалы"] },
-    { type: "wishlist", names: ["мои хотелки", "хотелки", "покупки"] },
-    { type: "reminders", names: ["напоминания", "напомни", "напоминание"] }
+    { type: "tasks", names: ["хочу сделать", "задачи", "список задач", "хочу зробити", "завдання", "список завдань"] },
+    { type: "watchlist", names: ["хочу посмотреть", "посмотреть", "фильмы", "сериалы", "хочу подивитися", "подивитися", "фільми", "серіали"] },
+    { type: "wishlist", names: ["мои хотелки", "хотелки", "покупки", "мої бажання", "хотілки"] },
+    { type: "reminders", names: ["напоминания", "напомни", "напоминание", "нагадування", "нагадай"] }
   ];
   const target = aliases.find((entry) => entry.names.some((name) => normalized.includes(name)));
-  const addDestinationFirst = text.match(/^(?:добавь|запиши|сохрани)\s+(?:мне\s+)?(?:в\s+)?(.+?)\s*[:,-]\s*(.+)$/i);
-  const addItemFirst = text.match(/^(?:добавь|запиши|сохрани)\s+(.+?)\s+в\s+(.+)$/i);
+  const addDestinationFirst = text.match(/^(?:добавь|додай|запиши|сохрани|збережи)\s+(?:(?:мне|мені)\s+)?(?:в|у)\s+(.+?)\s*[:,-]\s*(.+)$/i);
+  const addItemFirst = text.match(/^(?:добавь|додай|запиши|сохрани|збережи)\s+(.+?)\s+(?:в|у)\s+(.+)$/i);
   const addToList = addDestinationFirst || addItemFirst;
   if (addToList) {
     const destination = (addDestinationFirst ? addToList[1] : addToList[2]).toLocaleLowerCase("ru-RU");
@@ -388,7 +388,7 @@ function runLocalCommand(message) {
       return "Сохранено в список «" + listConfig[type].title + "»: " + item.title + ".";
     }
   }
-  const showIntent = /^(?:покажи|что у меня|что записано|открой|список)\b/i.test(text);
+  const showIntent = /^(?:покажи|що у мене|що записано|відкрий|список|что у меня|что записано|открой)/i.test(text);
   if (showIntent && target) {
     const items = getItems(target.type);
     if (!items.length) return "В списке «" + listConfig[target.type].title + "» пока пусто.";
@@ -397,7 +397,7 @@ function runLocalCommand(message) {
         (index + 1) + ". " + item.title + (item.completed ? " (выполнено)" : "")
       ).join("\n");
   }
-  const doneMatch = text.match(/^(?:отметь|закрой|выполни)\s+(.+?)\s+(?:как\s+)?(?:выполненным|выполненной|готово)$/i);
+  const doneMatch = text.match(/^(?:отметь|відміть|познач|закрой|закрий|выполни|виконай)\s+(.+?)\s+(?:(?:как|як)\s+)?(?:выполненным|выполненной|виконаним|виконаною|готово)$/i);
   if (doneMatch) {
     const needle = doneMatch[1].toLocaleLowerCase("ru-RU");
     for (const entry of aliases.filter((item) => item.type !== "reminders")) {
