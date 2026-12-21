@@ -20,11 +20,15 @@ export class ApiError extends Error {
 }
 
 async function request(path, options = {}) {
+  const { timeoutMs = 12_000, ...fetchOptions } = options;
   let response;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     response = await fetch(`${getApiBase()}${path}`, {
-      ...options,
+      ...fetchOptions,
+      signal: controller.signal,
       headers: {
         Accept: "application/json",
         ...(sessionStorage.getItem("jarvis-2-api-access-token")
@@ -36,11 +40,20 @@ async function request(path, options = {}) {
       credentials: "same-origin"
     });
   } catch (error) {
+    if (error?.name === "AbortError") {
+      throw new ApiError(
+        "Сервер JARVIS 2 не ответил за отведённое время. Проверьте соединение и повторите запрос.",
+        0,
+        "API_TIMEOUT"
+      );
+    }
     throw new ApiError(
       "Сервер JARVIS 2 пока недоступен. Локальные списки продолжают работать на этом устройстве.",
       0,
       "NETWORK_UNAVAILABLE"
     );
+  } finally {
+    clearTimeout(timeout);
   }
 
   const payload = await response.json().catch(() => null);
@@ -57,7 +70,7 @@ async function request(path, options = {}) {
 }
 
 export function checkServer() {
-  return request("/health", { method: "GET" });
+  return request("/health", { method: "GET", timeoutMs: 5_000 });
 }
 
 export function sendChatMessage({ message, conversationId = null, clientRequestId, history = [], preferredLanguage = "ru" }) {
@@ -67,6 +80,7 @@ export function sendChatMessage({ message, conversationId = null, clientRequestI
 
   return request("/chat", {
     method: "POST",
+    timeoutMs: 45_000,
     body: JSON.stringify({
       message: message.trim(),
       conversationId,
