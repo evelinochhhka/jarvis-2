@@ -533,7 +533,8 @@ function renderChat() {
     event.preventDefault();
     const message = input.value.trim();
     if (!message) return;
-    log.append(element("div", "chat-message user", message));
+    const userMessageRow = element("div", "chat-message user", message);
+    log.append(userMessageRow);
     input.value = "";
     send.disabled = true;
     send.textContent = "Думаю…";
@@ -595,7 +596,12 @@ function renderChat() {
         ));
       }
     } catch (error) {
-      log.append(element("div", "chat-message system", error.message));
+      userMessageRow.remove();
+      input.value = message;
+      input.focus();
+      log.append(element("div", "chat-message system",
+        (error?.message || "Не удалось получить ответ.") + " Сообщение сохранено в поле ввода, его можно отправить повторно."
+      ));
       statusText.textContent = error.message;
     } finally {
       send.disabled = false;
