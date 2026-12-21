@@ -341,7 +341,7 @@ function runLocalCommand(message) {
   const isUkrainian = /[іїєґ]/i.test(text);
   const locale = isUkrainian ? "uk-UA" : "ru-RU";
   const now = new Date();
-  if (/^(?:привет|здравствуй|доброе утро|добрый день|добрый вечер|доброй ночи|вітаю|привіт|доброго ранку|добрий день|добрий вечір)\\b?[!. ]*$/i.test(normalized)) {
+  if (/^(?:привет|здравствуй|доброе утро|добрый день|добрый вечер|доброй ночи|вітаю|привіт|доброго ранку|добрий день|добрий вечір)[!. ]*$/i.test(normalized)) {
     const hour = Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Kyiv", hour: "2-digit", hourCycle: "h23" }).format(now));
     const greeting = hour >= 5 && hour < 12
       ? (isUkrainian ? "Доброго ранку." : "Доброе утро.")
@@ -352,13 +352,13 @@ function runLocalCommand(message) {
           : (isUkrainian ? "Доброї ночі." : "Доброй ночи.");
     return greeting + (isUkrainian ? " Слухаю Вас." : " Слушаю Вас.");
   }
-  if (/\\b(который час|сколько времени|яка година|котра година|час зараз)\\b/i.test(normalized)) {
+  if (/(который час|сколько времени|яка година|котра година|час зараз)/i.test(normalized)) {
     const time = new Intl.DateTimeFormat(locale, {
       timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit"
     }).format(now);
     return isUkrainian ? "Зараз в Одесі " + time + "." : "Сейчас в Одессе " + time + ".";
   }
-  if (/\\b(какое сегодня число|какая сегодня дата|сегодняшняя дата|яке сьогодні число|яка сьогодні дата|сьогоднішня дата)\\b/i.test(normalized)) {
+  if (/(какое сегодня число|какая сегодня дата|сегодняшняя дата|яке сьогодні число|яка сьогодні дата|сьогоднішня дата)/i.test(normalized)) {
     const date = new Intl.DateTimeFormat(locale, {
       timeZone: "Europe/Kyiv", weekday: "long", day: "numeric", month: "long", year: "numeric"
     }).format(now);
