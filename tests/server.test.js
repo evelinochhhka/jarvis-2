@@ -163,7 +163,7 @@ test("chat rejects untrusted system-role history entries", async () => {
 
 
 
-test("OpenRouter Nemotron requests extended reasoning through the compatible chat API", async () => {
+test("OpenRouter requests use compatible token limits without forcing model-specific reasoning", async () => {
   let captured;
   const provider = createOpenAICompatibleProvider({
     provider: "openrouter",
@@ -182,8 +182,8 @@ test("OpenRouter Nemotron requests extended reasoning through the compatible cha
   assert.equal(reply, "Готово.");
   assert.equal(captured.url, "https://openrouter.ai/api/v1/chat/completions");
   assert.equal(captured.body.model, "nvidia/nemotron-3-ultra-550b-a55b:free");
-  assert.deepEqual(captured.body.reasoning, { effort: "high" });
-  assert.equal(captured.body.max_tokens, 4096);
+  assert.equal("reasoning" in captured.body, false);
+  assert.equal(captured.body.max_tokens, 2048);
   assert.equal(captured.options.headers.Authorization, "Bearer test-openrouter-key");
   assert.equal(captured.options.headers["X-Title"], "JARVIS 2");
 });
