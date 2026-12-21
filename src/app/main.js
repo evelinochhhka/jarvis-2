@@ -338,7 +338,7 @@ function renderList(type) {
 function runLocalCommand(message) {
   const text = message.trim();
   const normalized = text.toLocaleLowerCase("ru-RU");
-  const isUkrainian = /[іїєґ]/i.test(text);
+  const isUkrainian = /[іїєґ]|(?:вітаю|привіт|доброго ранку|добрий день|добрий вечір|яка година|котра година|час зараз|довідка|що ти|завдання|нагадування|мої|подивитися)/i.test(text);
   const locale = isUkrainian ? "uk-UA" : "ru-RU";
   const now = new Date();
   if (/^(?:привет|здравствуй|доброе утро|добрый день|добрый вечер|доброй ночи|вітаю|привіт|доброго ранку|добрий день|добрий вечір)[!. ]*$/i.test(normalized)) {
@@ -385,16 +385,16 @@ function runLocalCommand(message) {
     const type = aliases.find((entry) => entry.names.some((name) => destination.includes(name)))?.type;
     if (type && title.trim()) {
       const item = addItem(type, { title: title.trim() });
-      return "Сохранено в список «" + listConfig[type].title + "»: " + item.title + ".";
+      return isUkrainian ? "Збережено до списку «" + listConfig[type].title + "»: " + item.title + "." : "Сохранено в список «" + listConfig[type].title + "»: " + item.title + ".";
     }
   }
   const showIntent = /^(?:покажи|що у мене|що записано|відкрий|список|что у меня|что записано|открой)/i.test(text);
   if (showIntent && target) {
     const items = getItems(target.type);
-    if (!items.length) return "В списке «" + listConfig[target.type].title + "» пока пусто.";
-    return "В списке «" + listConfig[target.type].title + "» " + items.length + " записей:\n" +
+    if (!items.length) return isUkrainian ? "Список «" + listConfig[target.type].title + "» поки порожній." : "В списке «" + listConfig[target.type].title + "» пока пусто.";
+    return (isUkrainian ? "У списку «" : "В списке «") + listConfig[target.type].title + (isUkrainian ? "» " : "» ") + items.length + (isUkrainian ? " записів:\n" : " записей:\n") +
       items.slice(0, 15).map((item, index) =>
-        (index + 1) + ". " + item.title + (item.completed ? " (выполнено)" : "")
+        (index + 1) + ". " + item.title + (item.completed ? (isUkrainian ? " (виконано)" : " (выполнено)") : "")
       ).join("\n");
   }
   const doneMatch = text.match(/^(?:отметь|відміть|познач|закрой|закрий|выполни|виконай)\s+(.+?)\s+(?:(?:как|як)\s+)?(?:выполненным|выполненной|виконаним|виконаною|готово)$/i);
@@ -402,9 +402,9 @@ function runLocalCommand(message) {
     const needle = doneMatch[1].toLocaleLowerCase("ru-RU");
     for (const entry of aliases.filter((item) => item.type !== "reminders")) {
       const item = getItems(entry.type).find((candidate) => candidate.title.toLocaleLowerCase("ru-RU").includes(needle));
-      if (item) { updateItem(entry.type, item.id, { completed: true }); return "Готово. «" + item.title + "» отмечено как выполненное." }
+      if (item) { updateItem(entry.type, item.id, { completed: true }); return isUkrainian ? "Готово. «" + item.title + "» позначено як виконане." : "Готово. «" + item.title + "» отмечено как выполненное."; }
     }
-    return "Не нашла запись «" + doneMatch[1] + "» в ваших списках.";
+    return isUkrainian ? "Не знайшла запис «" + doneMatch[1] + "» у ваших списках." : "Не нашла запись «" + doneMatch[1] + "» в ваших списках.";
   }
   return null;
 }
