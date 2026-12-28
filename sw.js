@@ -1,9 +1,12 @@
-const CACHE_NAME = "jarvis-2-v1";
+const CACHE_NAME = "jarvis-2-v2";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./style.css",
+  "./js/diagnostics.js",
+  "./js/app.js"
 ];
 
 self.addEventListener("install", event => {
