@@ -30,10 +30,27 @@
     .diag-btn { background: var(--panel); border: 1px solid var(--line); padding: 10px 16px; cursor: pointer; font-size: 12px; letter-spacing: 1px; border-radius: 3px; color: inherit; }
     .diag-btn.primary { border-color: var(--blue-dim); color: var(--blue); }
     .diag-btn:hover { background: #202a30; }
-    .diag-loading, .diag-intro, .diag-error, .diag-heal-log { padding: 20px; color: var(--muted); font-size: 13px; }
+    .diag-loading, .diag-intro, .diag-error { padding: 20px; color: var(--muted); font-size: 13px; }
     .diag-intro { text-align: center; }
-    .diag-heal-log { text-align: left; margin-bottom: 16px; border: 1px solid var(--line); background: #161b1f; }
-    .diag-heal-log ul { margin: 8px 0 0; padding-left: 18px; font-size: 12px; }
+
+    /* Dialog */
+    .dialog-wrap { display: flex; flex-direction: column; height: calc(100vh - 140px); max-width: 800px; }
+    .dialog-messages { flex: 1; overflow-y: auto; padding: 16px 0; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 85%; padding: 12px 16px; border-radius: 4px; font-size: 14px; line-height: 1.5; }
+    .msg-user { align-self: flex-end; background: #243039; border: 1px solid #35464e; }
+    .msg-assistant { align-self: flex-start; background: #171c20; border: 1px solid var(--line); }
+    .dialog-controls { display: flex; gap: 10px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
+    .dialog-controls input { flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 12px 14px; font-size: 14px; border-radius: 3px; }
+    .dialog-controls button { background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 12px 16px; cursor: pointer; border-radius: 3px; }
+    #micBtn { min-width: 52px; font-size: 18px; }
+    #micBtn.active { border-color: var(--blue); color: var(--blue); }
+    .voice-status-bar { font-size: 11px; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+    .voice-status-bar[data-status="listening"] { color: var(--blue); }
+    .voice-status-bar[data-status="speaking"] { color: var(--green); }
+
+    .settings-form label { display: block; font-size: 11px; letter-spacing: 1px; color: var(--muted); margin: 14px 0 6px; }
+    .settings-form input { width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 10px 12px; font-size: 13px; border-radius: 3px; }
+    .settings-form .diag-btn { margin-top: 18px; }
   </style>
 </head>
 <body>
@@ -45,48 +62,26 @@
       </div>
 
       <div class="nav-label">WORKSPACE</div>
-      <button class="nav-item active" data-view="home">
-        <span class="nav-icon">⌂</span> Главная
-      </button>
-      <button class="nav-item" data-view="dialog">
-        <span class="nav-icon">◈</span> Диалог
-      </button>
-      <button class="nav-item" data-view="todo">
-        <span class="nav-icon">▤</span> Хочу сделать
-      </button>
-      <button class="nav-item" data-view="watch">
-        <span class="nav-icon">◇</span> Хочу посмотреть
-      </button>
-      <button class="nav-item" data-view="wishlist">
-        <span class="nav-icon">✧</span> Мои хотелки
-      </button>
-      <button class="nav-item" data-view="reminders">
-        <span class="nav-icon">◷</span> Напоминания
-      </button>
+      <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span> Главная</button>
+      <button class="nav-item" data-view="dialog"><span class="nav-icon">◈</span> Диалог</button>
+      <button class="nav-item" data-view="todo"><span class="nav-icon">▤</span> Хочу сделать</button>
+      <button class="nav-item" data-view="watch"><span class="nav-icon">◇</span> Хочу посмотреть</button>
+      <button class="nav-item" data-view="wishlist"><span class="nav-icon">✧</span> Мои хотелки</button>
+      <button class="nav-item" data-view="reminders"><span class="nav-icon">◷</span> Напоминания</button>
 
       <div class="nav-label">SYSTEM</div>
-      <button class="nav-item" data-view="diagnostics">
-        <span class="nav-icon">◉</span> Диагностика
-      </button>
-      <button class="nav-item" data-view="files">
-        <span class="nav-icon">▧</span> Файлы
-      </button>
-      <button class="nav-item" data-view="settings">
-        <span class="nav-icon">⚙</span> Настройки
-      </button>
+      <button class="nav-item" data-view="diagnostics"><span class="nav-icon">◉</span> Диагностика</button>
+      <button class="nav-item" data-view="files"><span class="nav-icon">▧</span> Файлы</button>
+      <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Настройки</button>
 
-      <div class="sidebar-bottom">
-        JARVIS 2.0<br>
-        LOCAL INTERFACE<br>
-        DIAGNOSTICS READY
-      </div>
+      <div class="sidebar-bottom">JARVIS 2.0<br>VOICE + AI READY</div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <button class="menu-button" id="menuButton" aria-label="Открыть или закрыть меню">☰</button>
+        <button class="menu-button" id="menuButton" aria-label="Меню">☰</button>
         <div class="top-title">STARK INDUSTRIES / PERSONAL</div>
-        <div class="top-status">● INTERFACE ONLINE</div>
+        <div class="top-status">● ONLINE</div>
       </header>
 
       <!-- HOME -->
@@ -95,33 +90,24 @@
           <div>
             <div class="eyebrow">PERSONAL ASSISTANT SYSTEM</div>
             <h1 id="greeting">Добрый вечер.</h1>
-            <div class="date" id="date">Загрузка даты...</div>
+            <div class="date" id="date">Загрузка…</div>
           </div>
           <div class="clock" id="clock">--:--:--</div>
         </div>
-
         <div class="grid">
           <section class="panel wide">
             <div class="panel-title">01 / ASSISTANT</div>
-            <div class="assistant-greeting">
-              Система <span>JARVIS 2</span> инициализирована.<br>
-              Модуль диагностики активен.
-            </div>
-            <div class="small-note">
-              Используйте раздел «Диагностика» для реальной проверки всех компонентов.
-            </div>
+            <div class="assistant-greeting">Система <span>JARVIS 2</span> готова.<br>Откройте «Диалог» и говорите.</div>
+            <div class="small-note">Для работы ИИ укажите API-ключ в Настройках.</div>
           </section>
-
           <section class="panel">
             <div class="panel-title">02 / QUICK ACCESS</div>
-            <div class="empty-state">Быстрые команды появятся после подключения ИИ и голоса.</div>
+            <div class="empty-state">Перейдите в Диалог для общения.</div>
           </section>
-
           <section class="panel">
             <div class="panel-title">03 / TASKS</div>
             <div class="empty-state">Активных задач пока нет.</div>
           </section>
-
           <section class="panel">
             <div class="panel-title">04 / SYSTEM STATUS</div>
             <div class="system-row"><span>Interface</span><span class="status-ok">ONLINE</span></div>
@@ -130,23 +116,34 @@
             <div class="system-row"><span>Memory</span><span id="status-memory" class="status-unknown">НЕ ПРОВЕРЕНО</span></div>
             <div class="system-row"><span>Internet</span><span id="status-net" class="status-unknown">НЕ ПРОВЕРЕНО</span></div>
           </section>
-
           <section class="panel voice-panel">
             <div class="voice-core">◉</div>
-            <div class="voice-caption">DIAGNOSTICS MODULE ACTIVE</div>
+            <div class="voice-caption">VOICE ENGINE READY</div>
           </section>
-
           <section class="panel wide">
             <div class="panel-title">05 / RECENT ACTIVITY</div>
-            <div class="empty-state">История событий появится после начала работы основных модулей.</div>
+            <div class="empty-state">История появится после начала диалога.</div>
           </section>
         </div>
+      </section>
 
-        <footer class="footer">
-          <span>JARVIS 2.0</span>
-          <span>PERSONAL ENVIRONMENT</span>
-          <span>DIAGNOSTICS ONLINE</span>
-        </footer>
+      <!-- DIALOG -->
+      <section class="dashboard" data-view-panel="dialog" style="display:none">
+        <div class="welcome" style="margin-bottom:12px">
+          <div>
+            <div class="eyebrow">COMMUNICATION</div>
+            <h1>Диалог</h1>
+          </div>
+        </div>
+        <div class="dialog-wrap">
+          <div class="voice-status-bar" id="voiceStatus" data-status="idle">Готов</div>
+          <div class="dialog-messages" id="dialogMessages"></div>
+          <form class="dialog-controls" id="dialogForm">
+            <input type="text" id="dialogInput" placeholder="Напишите или нажмите микрофон…" autocomplete="off">
+            <button type="button" id="micBtn" title="Голосовой ввод">🎤</button>
+            <button type="submit">Отправить</button>
+          </form>
+        </div>
       </section>
 
       <!-- DIAGNOSTICS -->
@@ -155,56 +152,66 @@
           <div>
             <div class="eyebrow">SYSTEM MONITORING</div>
             <h1>Диагностика</h1>
-            <div class="date">Реальные проверки модулей</div>
+            <div class="date">Реальные проверки</div>
           </div>
         </div>
         <div id="diagnostics-content">
           <div class="diag-intro">
-            <p>Настоящая самодиагностика. Каждая проверка выполняется реальным тестом.</p>
+            <p>Настоящая самодиагностика.</p>
             <button class="diag-btn primary" id="runDiagBtn">Запустить полную диагностику</button>
           </div>
         </div>
       </section>
 
-      <!-- PLACEHOLDERS -->
-      <section class="dashboard" data-view-panel="dialog" style="display:none">
-        <div class="welcome"><div><div class="eyebrow">COMMUNICATION</div><h1>Диалог</h1></div></div>
-        <div class="panel"><div class="empty-state">Модуль диалога будет подключён на следующем этапе.</div></div>
+      <!-- SETTINGS -->
+      <section class="dashboard" data-view-panel="settings" style="display:none">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">SYSTEM</div>
+            <h1>Настройки</h1>
+          </div>
+        </div>
+        <div class="panel settings-form">
+          <div class="panel-title">ИИ-ЯДРО (OpenAI-совместимый API)</div>
+          <label>Endpoint</label>
+          <input type="text" id="aiEndpoint" placeholder="https://api.openai.com/v1/chat/completions">
+          <label>API Key</label>
+          <input type="password" id="aiKey" placeholder="sk-...">
+          <label>Model</label>
+          <input type="text" id="aiModel" placeholder="gpt-4o-mini">
+          <button class="diag-btn primary" id="saveAiBtn">Сохранить</button>
+          <p class="small-note" style="margin-top:16px">Можно использовать любой совместимый endpoint (OpenAI, Groq, Together, локальный прокси и т.д.).</p>
+        </div>
       </section>
 
+      <!-- PLACEHOLDERS -->
       <section class="dashboard" data-view-panel="todo" style="display:none">
         <div class="welcome"><div><div class="eyebrow">MEMORY</div><h1>Хочу сделать</h1></div></div>
         <div class="panel"><div class="empty-state">Раздел в разработке.</div></div>
       </section>
-
       <section class="dashboard" data-view-panel="watch" style="display:none">
         <div class="welcome"><div><div class="eyebrow">MEMORY</div><h1>Хочу посмотреть</h1></div></div>
         <div class="panel"><div class="empty-state">Раздел в разработке.</div></div>
       </section>
-
       <section class="dashboard" data-view-panel="wishlist" style="display:none">
         <div class="welcome"><div><div class="eyebrow">MEMORY</div><h1>Мои хотелки</h1></div></div>
         <div class="panel"><div class="empty-state">Раздел в разработке.</div></div>
       </section>
-
       <section class="dashboard" data-view-panel="reminders" style="display:none">
         <div class="welcome"><div><div class="eyebrow">MEMORY</div><h1>Напоминания</h1></div></div>
         <div class="panel"><div class="empty-state">Раздел в разработке.</div></div>
       </section>
-
       <section class="dashboard" data-view-panel="files" style="display:none">
         <div class="welcome"><div><div class="eyebrow">STORAGE</div><h1>Файлы</h1></div></div>
-        <div class="panel"><div class="empty-state">Файловый модуль в разработке.</div></div>
-      </section>
-
-      <section class="dashboard" data-view-panel="settings" style="display:none">
-        <div class="welcome"><div><div class="eyebrow">SYSTEM</div><h1>Настройки</h1></div></div>
-        <div class="panel"><div class="empty-state">Настройки появятся после подключения ИИ и голоса.</div></div>
+        <div class="panel"><div class="empty-state">В разработке.</div></div>
       </section>
     </main>
   </div>
 
   <script src="js/diagnostics.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/music.js"></script>
   <script src="js/app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
